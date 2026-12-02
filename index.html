@@ -3,284 +3,896 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SURGE: Battle Royale</title>
+<title>Home Base</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700&family=DM+Sans:wght@400;600&family=Bebas+Neue&family=Rajdhani:ital,wght@0,500;0,600;0,700;1,700&family=Pixelify+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  @font-face{font-family:'DS Style';src:url('fonts/ds-style-font.otf') format('opentype');font-display:swap}
+  /* =========================================================
+     HOME BASE — its own original look (warm dusk, serif)
+     ========================================================= */
+  :root{ --t:.5s; }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:#1b1622; color:#f3e9dc; font-family:'DM Sans',system-ui,sans-serif;
+    transition:background var(--t), color var(--t); overflow-x:hidden; min-height:100vh;
+  }
+  canvas#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}
+  .vignette{position:fixed;inset:0;z-index:1;pointer-events:none;transition:opacity var(--t);
+    background:radial-gradient(ellipse at center, transparent 45%, rgba(0,0,0,.55) 100%)}
+  main{position:relative;z-index:2;max-width:1000px;margin:0 auto;padding:9vh 24px 60px;text-align:center}
+
+  .kicker{letter-spacing:.35em;font-size:.78rem;color:#b9a99a}
+  h1{font-family:'Fraunces',Georgia,serif;font-weight:700;letter-spacing:.02em;
+     font-size:clamp(2.8rem,9vw,6.2rem);line-height:1;margin:.35em 0 .25em}
+  h1 .mark{color:#ff9e6d}
+  .prompt{color:#b9a99a;font-size:.95rem;letter-spacing:.18em;margin-bottom:44px}
+  .now{height:1.4em;margin:-28px 0 26px;font-size:.85rem;letter-spacing:.2em;color:#9fd8c4}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:22px}
+  .card{position:relative;display:block;text-decoration:none;color:inherit;text-align:left;
+    padding:26px 24px 22px;border-radius:18px;background:rgba(255,248,240,.06);
+    border:1px solid rgba(255,230,210,.18);backdrop-filter:blur(6px);outline:none;
+    transition:transform .25s ease, opacity .3s, background var(--t), border-color var(--t), border-radius var(--t), box-shadow .3s}
+  .card .tag{font-size:.7rem;letter-spacing:.25em;color:#b9a99a}
+  .card h2{margin:.5em 0 .35em;font-size:1.7rem;letter-spacing:.04em}
+  .card p{font-size:.92rem;line-height:1.45;color:#cdbfb2}
+  .card .go{display:inline-block;margin-top:18px;font-size:.8rem;letter-spacing:.3em;color:#ff9e6d}
+  .card:hover,.card:focus-visible,.card.active{transform:translateY(-6px) scale(1.02)}
+  .grid:has(.card.active) .card:not(.active){opacity:.4}
+  .card.ds h2{font-family:'DS Style',system-ui,sans-serif;font-weight:400;letter-spacing:.04em;color:#fff;
+    text-shadow:0 0 14px rgba(255,30,30,.85)}
+  .sep{margin:46px 0 14px;color:#ff9e6d;font-size:1.2rem}
+  footer{font-family:'Fraunces',serif;letter-spacing:.3em;font-size:.8rem;color:#b9a99a}
+
+  /* Each game's card always carries its own logo style */
+  .card.surge h2{font-family:'Rajdhani',sans-serif;font-style:italic;font-weight:700;font-size:2.3rem;letter-spacing:.02em;
+    background:linear-gradient(180deg,#fff6e0 10%,#ffd36b 50%,#ff7a2f 95%);-webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 3px 0 rgba(60,20,10,.55))}
+  .card.delve h2{font-family:'Pixelify Sans',monospace;font-weight:700;color:#ffe680;letter-spacing:2px;
+    text-shadow:2px 2px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000}
+
+  .sound{position:fixed;top:16px;right:16px;z-index:5;font:600 .75rem 'DM Sans',sans-serif;letter-spacing:.15em;
+    padding:10px 14px;border-radius:999px;cursor:pointer;background:rgba(255,248,240,.06);color:#f3e9dc;
+    border:1px solid rgba(255,230,210,.18);transition:all var(--t)}
+  .sound.on{color:#1b1622;background:#ff9e6d}
+
+  /* =========================================================
+     SURGE PREVIEW — dusk city, Rajdhani/Bebas, gold & cyan
+     ========================================================= */
+  body.theme-surge{background:#07070c;color:#fff;font-family:'Rajdhani',system-ui,sans-serif}
+  body.theme-surge .vignette{opacity:.6}
+  body.theme-surge .kicker{font-family:'Bebas Neue',sans-serif;font-size:1.05rem;letter-spacing:.4em;color:#9fe8ff;text-shadow:0 0 18px #2fc6ff}
+  body.theme-surge h1{font-family:'Rajdhani',sans-serif;font-style:italic;font-weight:700;letter-spacing:0;
+    background:linear-gradient(180deg,#fff6e0 10%,#ffd36b 50%,#ff7a2f 95%);-webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 5px 0 rgba(60,20,10,.6))}
+  body.theme-surge h1 .mark{color:transparent}
+  body.theme-surge .prompt{font-family:'Rajdhani',sans-serif;font-weight:600;color:#d9e2f2;letter-spacing:.25em}
+  body.theme-surge .now{font-family:'Bebas Neue',sans-serif;font-size:1.15rem;color:#ffd23f;letter-spacing:.3em}
+  body.theme-surge .card{background:rgba(12,18,40,.78);border:2px solid rgba(255,210,63,.55);border-radius:4px;backdrop-filter:blur(3px)}
+  body.theme-surge .card .tag{font-family:'Bebas Neue',sans-serif;font-size:.95rem;color:#9fe8ff}
+  body.theme-surge .card p{font-family:'Rajdhani',sans-serif;font-weight:500;font-size:1rem;color:#e6ecf8}
+  body.theme-surge .card .go{font-family:'Bebas Neue',sans-serif;font-size:1.15rem;letter-spacing:.12em;color:#ffe9a8}
+  body.theme-surge .card.surge.active{border-color:#ffd23f;box-shadow:0 0 0 1px #ffd23f, 0 10px 40px rgba(255,122,47,.35)}
+  body.theme-surge .card.surge.active .go{color:#111;background:linear-gradient(90deg,#ffd36b,#ff7a2f);padding:6px 22px;transform:skewX(-12deg)}
+  body.theme-surge .sep{color:#ffd23f}
+  body.theme-surge footer{font-family:'Bebas Neue',sans-serif;font-size:1rem;color:#9fe8ff}
+  body.theme-surge .sound{font-family:'Bebas Neue',sans-serif;font-size:.95rem;border-radius:4px;background:rgba(12,18,40,.75);border:2px solid #ffd23f;color:#ffe9a8}
+  body.theme-surge .sound.on{background:linear-gradient(90deg,#ffd36b,#ff7a2f);color:#111}
+
+  /* =========================================================
+     DELVEBOUND PREVIEW — sky/grass/dirt, Pixelify, pixel outline
+     ========================================================= */
+  body.theme-delve{background:#3a2614;color:#fff;font-family:'Pixelify Sans',monospace}
+  body.theme-delve .vignette{opacity:0}
+  body.theme-delve .kicker{color:#fff;text-shadow:2px 2px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000;letter-spacing:.25em}
+  body.theme-delve h1{font-family:'Pixelify Sans',monospace;font-weight:700;letter-spacing:2px;color:#ffe680;
+    text-shadow:4px 4px 0 #000,-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000}
+  body.theme-delve h1 .mark{color:#7ad0ff}
+  body.theme-delve .prompt{color:#fff;letter-spacing:.12em;text-shadow:2px 2px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000}
+  body.theme-delve .now{color:#ffe680;text-shadow:2px 2px 0 #000}
+  body.theme-delve .card{background:rgba(20,28,70,.72);border:3px solid #1a2a6a;border-radius:10px;backdrop-filter:none;box-shadow:0 5px 0 #1a2a6a}
+  body.theme-delve .card .tag{color:#7ad0ff;letter-spacing:.15em}
+  body.theme-delve .card p{color:#fff;font-size:.95rem}
+  body.theme-delve .card .go{letter-spacing:.1em;color:#2a1a00;background:#ffd84a;border:3px solid #8a5a00;border-radius:10px;padding:6px 18px;box-shadow:0 4px 0 #8a5a00}
+  body.theme-delve .card.delve.active{border-color:#ffd84a;box-shadow:0 5px 0 #8a5a00, 0 0 0 2px #ffe680}
+  body.theme-delve .sep{color:#ffe680;text-shadow:2px 2px 0 #000}
+  body.theme-delve footer{font-family:'Pixelify Sans',monospace;color:#fff;text-shadow:2px 2px 0 #000}
+  body.theme-delve .sound{font-family:'Pixelify Sans',monospace;border-radius:10px;background:#5a6ad0;border:3px solid #1a2a6a;color:#fff;box-shadow:0 4px 0 #1a2a6a}
+  body.theme-delve .sound.on{background:#7ad0ff;border-color:#1a5a8a;color:#2a1a00}
+</style>
+<style>
+/* ===================== REPORT CARD COVER (sits over the home base) ===================== */
+.gb{position:fixed;inset:0;z-index:50;overflow:auto;background:#f7f2e8;color:#2b2622;
+  font-family:'DM Sans',system-ui,sans-serif;text-align:left;
+  --A:#2f8f5b;--B:#3a7bbf;--C:#d39a1f;--D:#d0663a;--line:#e6dccb;--muted:#7a6f64}
+.gb *{box-sizing:border-box}
+.gb .gb-head{background:#2f5d50;color:#fff;display:flex;align-items:center;gap:14px;padding:14px 28px;transition:background .8s}
+.gb .gb-badge{width:40px;height:40px;border-radius:10px;background:#e07a4f;display:grid;place-items:center;
+  font-family:'Fraunces',serif;font-weight:700;font-size:1.1rem;color:#fff;box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}
+.gb .gb-name{font-family:'Fraunces',serif;font-weight:700;font-size:1.25rem}
+.gb .gb-sub{font-size:.8rem;opacity:.8}
+.gb .gb-who{margin-left:auto;text-align:right;font-size:.85rem}
+.gb .gb-who b{display:block;font-size:.95rem}
+.gb .gb-wrap{max-width:1080px;margin:0 auto;padding:28px 24px 60px}
+.gb .gb-top{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;margin-bottom:18px}
+.gb .gb-h2{font-family:'Fraunces',serif;font-size:1.7rem;font-weight:700}
+.gb .gb-top p{color:var(--muted);font-size:.9rem;margin-top:4px}
+.gb .gb-tabs{display:flex;gap:6px;background:#ece4d5;padding:4px;border-radius:999px}
+.gb .gb-tabs span{padding:7px 16px;border-radius:999px;font-size:.85rem;color:var(--muted)}
+.gb .gb-tabs span.on{background:#fffdf8;color:#2b2622;font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.gb .gb-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:22px}
+.gb .gb-stat{background:#fffdf8;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.gb .gb-stat small{color:var(--muted);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase}
+.gb .gb-stat div{font-family:'Fraunces',serif;font-size:1.6rem;margin-top:4px}
+.gb .gb-table{background:#fffdf8;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.gb table{width:100%;border-collapse:collapse}
+.gb th{background:#f1ebdf;text-align:left;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:12px 14px}
+.gb th.c,.gb td.c{text-align:center}
+.gb td{padding:13px 14px;border-top:1px solid var(--line);font-size:.92rem}
+.gb tr:hover td{background:#fbf7ef}
+.gb .course b{display:block}
+.gb .course span{color:var(--muted);font-size:.8rem}
+.gb .per{font-weight:700;color:#2f5d50}
+.gb button.g{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;cursor:pointer;
+  font:700 .9rem 'DM Sans',sans-serif;color:#fff;padding:5px 10px;border-radius:8px;min-width:62px;transition:transform .15s,box-shadow .15s}
+.gb button.g small{font-weight:500;opacity:.85;font-size:.75rem}
+.gb button.g:hover,.gb button.g:focus-visible{transform:translateY(-2px);box-shadow:0 4px 10px rgba(0,0,0,.18);outline:none}
+.gb .A{background:var(--A)} .gb .B{background:var(--B)} .gb .C{background:var(--C)} .gb .D{background:var(--D)}
+.gb .dash{color:#c3b8a8}
+.gb .gb-legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:16px;color:var(--muted);font-size:.8rem}
+.gb .gb-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.gb .gb-foot{margin-top:30px;color:var(--muted);font-size:.78rem;text-align:center}
+@media (max-width:700px){.gb .hide-sm{display:none}.gb .gb-head{padding:12px 16px}}
+
+/* ---------- corruption ---------- */
+.gb.c1{animation:gbShake .09s steps(2) infinite}
+.gb.c1 *{text-shadow:2px 0 rgba(255,60,80,.55),-2px 0 rgba(60,220,255,.55)}
+.gb.c2{filter:contrast(1.25) saturate(1.4) hue-rotate(-25deg)}
+.gb.c2 .gb-head{background:#241a2e}
+.gb.c2 .gb-badge{background:#ff9e6d}
+.gb .rot{background:#241a2e !important;color:#ff9e6d !important;border-color:#ff9e6d !important}
+.gb .rot2{background:#9fd8c4 !important;color:#1b1622 !important}
+.gb .hit{animation:gbHit .25s steps(3) 2;outline:3px solid #ff9e6d}
+@keyframes gbShake{0%{transform:translate(0,0)}25%{transform:translate(-3px,1px)}50%{transform:translate(3px,-2px)}75%{transform:translate(-1px,2px)}100%{transform:translate(2px,0)}}
+@keyframes gbHit{0%{filter:invert(1)}50%{filter:none}100%{filter:invert(1)}}
+.gb-strip{pointer-events:none}
+.gb-noise{position:fixed;inset:0;z-index:60;pointer-events:none;width:100%;height:100%}
+.gb-flash{position:fixed;inset:0;z-index:61;pointer-events:none;display:grid;place-items:center;
+  font-family:'Fraunces',serif;font-weight:700;font-size:clamp(3rem,11vw,8rem);color:#f3e9dc;letter-spacing:.02em;
+  text-shadow:4px 0 #ff3c50,-4px 0 #3cdcff;opacity:0}
+.gb-flash span{color:#ff9e6d}
+@media (prefers-reduced-motion: reduce){.gb.c1{animation:none}}
+
+  /* =========================================================
+     DS PLAYER PREVIEW — the player's slate-and-white look + its pink icon color
+     ========================================================= */
+  body.theme-ds{background:#000;color:#f2f2f2;font-family:'DS Style',system-ui,sans-serif}
+  body.theme-ds .vignette{opacity:.7}
+  body.theme-ds .kicker{color:#ff3b3b;letter-spacing:.3em}
+  body.theme-ds .prompt{color:#d9d9d9}
+  body.theme-ds .now{color:#ff3b3b}
+  body.theme-ds .card{background:rgba(8,0,0,.85);border:2px solid #fff;border-radius:6px;backdrop-filter:none;box-shadow:0 2px 4px rgba(0,0,0,.4)}
+  body.theme-ds .card .tag{color:#ff6b6b}
+  body.theme-ds .card p{color:#e6e6e6;font-family:'DS Style',system-ui,sans-serif}
+  body.theme-ds .card .go{color:#fff;border:2px solid #fff;border-radius:6px;padding:8px 14px;letter-spacing:.12em;font-family:'DS Style',system-ui,sans-serif}
+  body.theme-ds .card.ds.active{border-color:#ff1f1f;box-shadow:0 0 0 1px #ff1f1f, 0 10px 40px rgba(255,0,0,.4)}
+  body.theme-ds .card.ds.active .go{background:#d10000;border-color:#ff1f1f}
+  body.theme-ds .sep{color:#ff1f1f}
+  body.theme-ds footer{font-family:'DS Style',system-ui,sans-serif;color:#bdbdbd}
+  body.theme-ds .sound{font-family:'DS Style',system-ui,sans-serif;border-radius:6px;background:#000;border:2px solid #fff;color:#fff}
+  body.theme-ds .sound.on{background:#d10000;border-color:#ff1f1f;color:#fff}
+
+  /* ---------- DS boot: words unfold from the middle like paper ---------- */
+  .title-wrap{position:relative}
+  h1{transition:opacity .25s}
+  body.theme-ds h1{opacity:0}
+  .ds-logo{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;
+    perspective:700px;opacity:0;transition:opacity .2s}
+  body.theme-ds .ds-logo{opacity:1}
+  .ds-row{display:flex;font:400 clamp(2.8rem,9vw,6.2rem)/1 'DS Style',system-ui,sans-serif;letter-spacing:.04em}
+  .ds-row .fl{display:inline-block;color:#fff;backface-visibility:hidden;opacity:0;
+    text-shadow:0 3px 0 #5a0000, 0 0 28px rgba(255,20,20,.7)}
+  .ds-row .gap{width:.32em}
+  .ds-logo.play .fl{animation:var(--anim) .62s cubic-bezier(.2,.9,.3,1.25) var(--d) both}
+  .ds-row .fl.L{transform-origin:100% 50%;--anim:foldL}
+  .ds-row .fl.R{transform-origin:0% 50%;--anim:foldR}
+  .ds-row .fl.C{transform-origin:50% 50%;--anim:foldC}
+  @keyframes foldL{0%{opacity:1;transform:rotateY(100deg);filter:brightness(.25)}60%{filter:brightness(1.35)}100%{opacity:1;transform:rotateY(0);filter:brightness(1)}}
+  @keyframes foldR{0%{opacity:1;transform:rotateY(-100deg);filter:brightness(.25)}60%{filter:brightness(1.35)}100%{opacity:1;transform:rotateY(0);filter:brightness(1)}}
+  @keyframes foldC{0%{opacity:1;transform:scaleX(0);filter:brightness(.25)}60%{filter:brightness(1.35)}100%{opacity:1;transform:scaleX(1);filter:brightness(1)}}
+  /* a paper crease that flashes on each letter as it opens */
+  .ds-row .fl{position:relative}
+  .ds-logo.play .fl::after{content:'';position:absolute;inset:8% 0;pointer-events:none;
+    background:linear-gradient(90deg,transparent 46%,rgba(255,90,90,.95) 50%,transparent 54%);
+    mix-blend-mode:overlay;animation:crease .62s ease-out var(--d) both}
+  @keyframes crease{0%{opacity:1}100%{opacity:0}}
+  .ds-shine{position:absolute;top:10%;bottom:10%;width:18%;left:-20%;opacity:0;
+    background:linear-gradient(100deg,transparent,rgba(255,80,80,.85),transparent);mix-blend-mode:screen;filter:blur(3px)}
+  .ds-logo.play .ds-shine{animation:shine .7s ease-in-out 1.25s both}
+  @keyframes shine{0%{left:15%;opacity:0}20%{opacity:1}100%{left:75%;opacity:0}}
+  .ds-spark{position:absolute;color:#fff;font-size:1.1rem;pointer-events:none;text-shadow:0 0 10px #ff1f1f;color:#ff4d4d;
+    animation:spark .8s ease-out both;color:#ff4d4d}
+  @keyframes spark{0%{transform:translate(0,0) scale(0) rotate(0);opacity:1}60%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.2) rotate(120deg);opacity:0}}
+  @media (prefers-reduced-motion: reduce){.ds-logo.play .fl{animation-duration:.01s}.ds-logo.play .ds-shine{animation:none}}
+</style>
 </head>
-<body>
-<div id="load"><div>LOADING ZONE…<div id="err"></div></div></div>
-
-<div id="dmgl"></div>
-<div id="cardShow"></div>
-<div id="prac"><div class="prt">PRACTICE <span id="prHide">P · HIDE</span></div><div class="prbody">
-  <div class="k">DUMMIES DO</div><div class="row" id="prAct"></div>
-  <div class="k">HOW MANY</div><div class="row" id="prCount"></div>
-  <div class="k">TARGETS</div><div class="row" id="prLook"></div>
-  <div class="k">CHEATS</div><div class="row" id="prTog"></div>
-  <div id="prStats"></div>
-  <div id="prMoves"></div>
-  <div class="prb"><span class="chip" id="prReset">RESET <i>H</i></span><span class="chip" id="prFighter">FIGHTER</span><span class="chip" id="prExit">EXIT</span></div>
-  <div class="note">Press Esc to free the mouse and click this panel. Number keys work any time.</div></div></div>
-<div id="hud" class="layer">
-  <div id="me"><div id="mate"><div class="tn" id="mtN"></div><div class="thp"><div id="mtH"></div></div></div><div class="ptsh" id="ptsHud"></div><div class="nmrow" id="meName">YOU</div><div class="hpw"><div class="hpd" id="meD"></div><div class="hpf" id="meH"></div></div>
-    <div class="mbar" id="meMB"><div class="mfill" id="meM"></div></div><div class="bkrow"><span class="bkl">BREAK</span><div class="bkbar" id="meBB"><div class="bkfill" id="meBK"></div></div><span class="bkk" id="meBKk">DASH TO ESCAPE</span></div><div class="cd" id="meCD"></div></div>
-  <div id="slots"></div>
-  <div id="tgt"><div class="tn" id="tgN"></div><div class="thp"><div id="tgH"></div></div></div>
-  <div id="mapw"><canvas id="mini" width="380" height="380"></canvas><div id="alive"></div><div id="zinfo"></div></div>
-  <div id="feed"></div>
-</div>
-<div id="storm"></div>
-<div id="xh"></div>
-<div id="revp"></div>
-<div id="combo"><div class="n" id="cn">2</div><div class="t">HIT COMBO</div></div>
-<div id="announce"></div>
-<div id="toast"></div>
-<div class="lb" id="lbt"></div><div class="lb" id="lbb"></div>
-<div id="banner"><div class="bg"></div><div class="sub">ULTIMATE</div><div class="tx" id="btx">SUPERNOVA</div></div>
-<div id="flash"></div>
-<div id="spec"><div id="specT"></div><button class="btn ghost" id="bSpecLeave">LEAVE MATCH</button></div>
-<div id="objP"></div><div id="objArrow"><i>▲</i><b></b></div><div id="civProg"></div><div id="civHint">HOLD <kbd>R</kbd> TO RESCUE</div>
-<div id="tuP">TEAM-UP! PRESS <kbd>Q</kbd> NOW</div><div id="touch"></div>
-<div id="missions" class="screen"><h1 style="font-size:52px">MISSIONS</h1><p id="misHero"></p>
-  <div id="misBody"><div class="rowb" id="misDiff" style="margin:8px 0 14px"></div>
-  <div class="miscards"><div class="misc" id="misRescue"><div class="mict">RESCUE</div><div class="micd">Villains are tearing up the city and people are trapped in burning buildings and on rooftops. Fight your way through and carry them out before time runs out. Save 60% to pass.</div><div class="micb" id="misRescueBest"></div></div>
-  <div class="misc ex" id="misExam"><div class="mict">HERO LICENSE EXAM</div><div class="micd">Three trials, one clock: an obstacle course over the rooftops, a rescue trial, and a fight with the exam proctor. Earn rank S, A, B or C.</div><div class="micb" id="misExamBest"></div></div></div></div>
-  <div id="misRes" class="stfail" style="display:none"></div>
-  <div class="rowb" style="margin-top:16px"><button class="btn" id="misBack">BACK</button></div></div>
-<div id="hint" style="display:none">WASD MOVE · CLICK TO LOCK CURSOR · MOUSE LOOK · C SHIFT LOCK · TAB LOCK-ON · SPACE JUMP ×2 · JUMP INTO A WALL + HOLD = CLIMB · SPACE ON A WALL = WALL JUMP · SHIFT DASH/SPRINT · R REVIVE · RIGHT CLICK AIM (TOGGLE) · LMB/J LIGHT · K HEAVY · F/L BLOCK · 1–4 MOVES · Q ULT (BACK/AIR = ALT ULT) · HOLD = CHARGE · 5 SWITCH MODE · HOLD R RESCUE · M MUSIC · ESC MENU</div>
-
-<div id="cut"><canvas id="cutFx"></canvas><div id="cutSfx"></div><div id="cutCard"><b></b><span></span></div><div id="cutEp"><small></small><b></b></div><div id="cutBox"><div id="cutImg"></div><div class="cutr"><div id="cutName"></div><div id="cutTxt"></div><div class="cuth">CLICK / SPACE ▶ · ESC SKIP</div></div><button id="cutSkip">SKIP ▶▶</button></div></div>
-<div id="bossBar"><div id="bossName"></div><div class="bbar"><div id="bossFill"></div></div></div>
-<div id="title" class="screen">
-  <h1>SURGE</h1>
-  <h2>BATTLE ROYALE</h2>
-  <p>SECTOR 7 · HEROES VS VILLAINS · LAST ONE STANDING</p>
-  <div class="rowb" style="margin-top:30px"><button class="btn pulse big" id="bPlay">PLAY</button></div>
-  <div class="rowb" style="margin-top:14px"><button class="chip tb2 shopb" id="bShop">★ SHOP</button><button class="chip tb2" id="bProgress">📈 PROGRESS</button><button class="chip tb2" id="bSettings">⚙ SETTINGS</button><button class="chip tb2" id="bCredits">CREDITS</button></div>
-  <div class="ptst" id="ptsTitle"></div>
-  <div id="nodTip"></div>
-</div>
-<div id="gmodes" class="screen"><h1 style="font-size:52px">GAME MODES</h1><p>PICK HOW YOU WANT TO PLAY</p>
-  <div class="gmgrid">
-    <div class="gm" id="bOnline"><div class="gmt">PLAY ONLINE</div><div class="gmd">Host or join a room with a code. Battle royale, arena or co-op BOSS RAID. Voice chat included.</div></div>
-    <div class="gm cy" id="bOffline"><div class="gmt">PLAY VS BOTS</div><div class="gmd">Battle royale, arena, BOSS RAID or PATROL (roam the city and stop villain attacks). Solo or duos with a bot partner.</div></div>
-    <div class="gm ms" id="bMissions"><div class="gmt">MISSIONS</div><div class="gmd">Rescue civilians during a villain attack, or take the Hero License Exam.</div></div>
-    <div class="gm pr" id="bPractice"><div class="gmt">PRACTICE</div><div class="gmd">Training dummies, free meter and no damage. Try out any fighter.</div></div>
+<body class="theme-home">
+<div class="gb" id="gb" role="dialog" aria-label="Report card">
+  <div class="gb-head">
+    <div class="gb-badge">HB</div>
+    <div><div class="gb-name">Home Base Report Card</div><div class="gb-sub">Grades &amp; Progress</div></div>
+    <div class="gb-who"><b>Player One</b>Grade 9 · ID 000-1</div>
   </div>
-  <div class="rowb" style="margin-top:18px"><button class="btn" id="bModesBack">BACK</button></div></div>
-<div id="settings" class="screen"><h1 style="font-size:52px">SETTINGS</h1>
-  <div class="setgrid"><div class="setrow"><span class="setl">GRAPHICS</span><div class="rowb" style="margin:0" id="gfxChips"></div></div><div id="setList"></div></div>
-  <div class="rowb" style="margin-top:16px"><button class="btn ghost" id="setReset">RESET TO DEFAULTS</button><button class="btn" id="setBack">DONE</button></div></div>
-<div id="clickLock">CLICK THE GAME TO LOCK YOUR CURSOR · ESC TO FREE IT</div><div id="prog" class="screen"><h1 style="font-size:52px">PROGRESS</h1><div class="rowb" id="pgTabs"></div><div id="pgBody"></div><div class="rowb" style="margin-top:14px"><button class="btn" id="pgBack">BACK</button></div></div>
-<div id="bubs"></div><div id="wheel"></div><div id="vcBox"></div><div id="wxBadge"></div>
-<div id="credits" class="screen"><h1 style="font-size:52px">CREDITS</h1>
-  <div class="crbox">
-    <div class="crh">INSPIRED BY</div>
-    <p><b>My Hero Academia</b> (僕のヒーローアカデミア) — created by <b>Kōhei Horikoshi</b>, published by Shueisha. The hero academy, quirks, the Hero License Exam and the "go beyond" spirit of SURGE all come from loving this series. Thank you, Horikoshi-sensei — Plus Ultra!</p>
-    <p>Some fighters are also inspired by <b>My Hero Academia: Vigilantes</b> — written by <b>Hideyuki Furuhashi</b>, art by <b>Betten Court</b>, based on Horikoshi's series; by <b>Jujutsu Kaisen</b> — created by <b>Gege Akutami</b>; and by <b>Bleach</b> — created by <b>Tite Kubo</b>. All published by Shueisha. HOLLOW's kit is inspired by <b>Revenant</b> from <b>Apex Legends</b> by <b>Respawn Entertainment</b> (his look is original).</p>
-    <p class="crs">SURGE is an unofficial, non-commercial fan game. It is not affiliated with or endorsed by Kōhei Horikoshi, Hideyuki Furuhashi, Betten Court, Gege Akutami, Tite Kubo, Shueisha, or the anime studios. All fighters, names, story and designs in SURGE are original creations.</p>
-    <div class="crh">FIGHTERS INSPIRED BY MY HERO ACADEMIA</div>
-    <p class="crl">Solstice ← Shoto Todoroki · Piston ← Tenya Iida · Snare ← Shota Aizawa · Marble ← Mr. Compress · Legion ← Twice · Recoil ← Lady Nagant · Crimson ← Himiko Toga · Sawback ← Spinner · Resect ← Overhaul · Cushion ← Fat Gum · Corrosa ← Mina Ashido · Verdict ← Stain · Decree ← Star and Stripe</p>
-    <div class="crh">INSPIRED BY MY HERO ACADEMIA: VIGILANTES</div>
-    <p class="crl">Skitter ← Koichi Haimawari · Old Guard ← Knuckleduster · Hopstar ← Pop☆Step · Headliner ← Captain Celebrity</p>
-    <div class="crh">INSPIRED BY BLEACH</div>
-    <p class="crl">Zanshin ← Ichigo Kurosaki</p>
-    <div class="crh">BUILT WITH</div>
-    <p class="crl">three.js (3D graphics, MIT license) · PeerJS (online play and voice chat, MIT license)</p>
-  </div>
-  <div class="rowb" style="margin-top:14px"><button class="btn" id="crBack">BACK</button></div></div>
-<div id="slIcon">🔒 SHIFT LOCK</div>
-
-<div id="setup" class="screen">
-  <div class="topbar"><div class="tabs"><span class="tb sel">FIGHTERS</span><span class="tb" id="modeTab">BATTLE ROYALE</span></div><div class="tbr" id="setupTitle">VS BOTS</div></div>
-  <div class="selwrap">
-    <div class="selL">
-      <div class="filters" id="filters"></div>
-      <div class="grid" id="grid"></div>
+  <div class="gb-wrap">
+    <div class="gb-top">
+      <div><div class="gb-h2">Current Grades</div><p>Select any grade to open it.</p></div>
+      <div class="gb-tabs"><span class="on">Semester 1</span><span>Semester 2</span><span>Year</span></div>
     </div>
-    <div class="selR">
-      <canvas id="pv"></canvas>
-      <div class="pvinfo">
-        <div class="dtag">Difficulty: <b id="pvDiff"></b></div>
-        <div class="pvname" id="pvName"></div><div id="pvLv"></div><button class="chip" id="armorBtn">🛡 ARMOR: ON</button>
-        <div class="tags" id="pvTags"></div>
-        <div class="tags" id="pvTags2"></div>
-        <div class="mvbtn" id="pvMvBtn">MOVE LIST</div> <div class="mvbtn" id="pvEdit" style="display:none">EDIT</div>
-        <div class="pvdesc" id="pvDesc"></div>
-        <div class="pvmoves" id="pvMoves"></div>
-      </div>
-      <div class="pvact">
-        <div class="arow"><span class="lbl">NAME</span><input id="nameIn" maxlength="14" placeholder="Your name"></div>
-        <div class="arow" id="rulesRow"><span class="lbl">TYPE</span><div class="rowb" style="margin:0" id="rules"></div></div>
-        <div class="arow"><span class="lbl">MODE</span><div class="rowb" style="margin:0" id="modes"></div></div>
-        <div class="arow" id="offPanel">
-          <span class="lbl" id="botLbl">BOTS</span><div class="stepper"><span id="bDec">−</span><b id="botN">7</b><span id="bInc">+</span></div>
-          <div class="rowb" style="margin:0" id="diffs"></div>
-        </div>
-        <div class="arow" id="onPanel">
-          <button class="btn sm" id="bHost">HOST GAME</button>
-          <input id="codeIn" maxlength="5" placeholder="CODE" style="width:120px;text-transform:uppercase">
-          <button class="btn cy sm" id="bJoin">JOIN</button>
-        </div>
-        <div id="status"></div>
-        <div class="arow end"><button class="chip" id="menuTog" title="Hide the menu to see your fighter">▾ HIDE MENU</button><button class="btn ghost sm" id="bBack1">BACK</button><button class="btn" id="bGo">DROP IN</button></div>
-      </div>
+    <div class="gb-stats">
+      <div class="gb-stat"><small>Term GPA</small><div>3.62</div></div>
+      <div class="gb-stat"><small>Attendance</small><div>97%</div></div>
+      <div class="gb-stat"><small>Missing work</small><div>1</div></div>
+      <div class="gb-stat"><small>Last updated</small><div id="gb-upd">Today</div></div>
     </div>
+    <div class="gb-table">
+      <table>
+        <thead><tr><th>Per</th><th>Course</th><th class="hide-sm">Room</th><th class="c">Q1</th><th class="c">Q2</th><th class="c">S1</th><th class="c hide-sm">Absences</th></tr></thead>
+        <tbody id="gb-rows"></tbody>
+      </table>
+    </div>
+    <div class="gb-legend">
+      <span><i style="background:var(--A)"></i>A · 90–100</span><span><i style="background:var(--B)"></i>B · 80–89</span>
+      <span><i style="background:var(--C)"></i>C · 70–79</span><span><i style="background:var(--D)"></i>D · 60–69</span>
+    </div>
+    <div class="gb-foot">Home Base Report Card</div>
   </div>
 </div>
-<div id="shop" class="screen">
-  <div class="topbar"><div class="tabs" id="shTabs"><span class="tb" data-t="cards">CALLING CARDS</span><span class="tb" data-t="skins">SKINS</span><span class="tb" data-t="pets">PETS</span><span class="tb" data-t="tags">NAME TAGS</span><span class="tb" data-t="emotes">EMOTES</span><span class="tb" data-t="poses">VICTORY POSES</span></div><div class="tbr shpts" id="shPts"></div></div>
-  <div class="shwrap">
-    <div class="shL"><div class="mdrow" id="shHero"></div><div class="shgrid" id="shGrid"></div></div>
-    <div class="shR"><div class="shname" id="shName"></div><div id="shView"></div><div id="shBig"></div>
-      <div class="mdrow mdbtns" style="margin-left:0"><span class="chip" id="shBack">BACK</span><button class="btn" id="shBuy">BUY</button></div></div>
+
+<canvas id="bg"></canvas>
+<div class="vignette"></div>
+<button class="sound" id="sound" aria-pressed="false">♪ SOUND OFF</button>
+
+<main>
+  <div class="kicker">WELCOME BACK</div>
+  <div class="title-wrap">
+    <h1>HOME<span class="mark">·</span>BASE</h1>
+    <div class="ds-logo" id="dsLogo" aria-hidden="true"><div class="ds-row"></div><div class="ds-shine"></div></div>
   </div>
-</div>
+  <div class="prompt">PICK WHERE YOU WANT TO GO</div>
+  <div class="now" id="now"></div>
 
-<div id="lobby" class="screen">
-  <div class="who">ROOM CODE · CLICK TO COPY</div>
-  <div id="lbCode">-----</div>
-  <div id="lbSub" style="opacity:.75;letter-spacing:.1em">Friends join with PLAY ONLINE → enter this code</div>
-  <div id="lbList"></div>
-  <div id="teamRow" style="margin-top:12px"><span class="lbl">YOUR TEAM</span> <span class="rowb" style="margin:0;display:inline-flex" id="teamChips"></span></div>
-  <div class="lbl" style="margin-top:14px">YOUR FIGHTER</div>
-  <div class="minis" id="lbHeroes"></div>
-  <div class="panel" id="lbHost">
-    <span class="lbl">TYPE</span><div class="rowb" style="margin:0" id="rules2"></div>
-    <span class="lbl">MODE</span><div class="rowb" style="margin:0" id="modes2"></div>
-    <span class="lbl">FILL WITH BOTS</span><div class="rowb" style="margin:0" id="fillChips"></div>
-    <span class="lbl">BOT LEVEL</span><div class="rowb" style="margin:0" id="diffs2"></div>
-    <button class="btn" id="bStartM">START MATCH</button>
+  <div class="grid">
+    <a class="card surge" href="surge/" data-theme="surge" data-label="SECTOR 7 · HEROES VS VILLAINS">
+      <div class="tag">BATTLE ROYALE</div>
+      <h2>SURGE</h2>
+      <p>Heroes vs villains in Sector 7. Online play, bots, missions and practice. Last one standing.</p>
+      <span class="go">ENTER →</span>
+    </a>
+    <a class="card delve" href="delvebound/" data-theme="delve" data-label="Dig, fight, build">
+      <div class="tag">3D VOXEL SANDBOX</div>
+      <h2>DELVEBOUND</h2>
+      <p>Dig, craft and build. Explore forest, desert, tundra and jungle, then craft summons to fight the bosses.</p>
+      <span class="go">ENTER →</span>
+    </a>
+    <a class="card ds" href="ds/" data-theme="ds" data-label="TWO SCREENS · ONE PLAYER">
+      <div class="tag">HANDHELD PLAYER</div>
+      <h2>DS PLAYER</h2>
+      <p>Load your own .nds game files and play them right in the browser, with touch controls and auto-save.</p>
+      <span class="go">ENTER →</span>
+    </a>
   </div>
-  <div id="lbWait" style="margin-top:14px;font-weight:700;letter-spacing:.15em;color:#9fe8ff">WAITING FOR HOST TO START…</div>
-  <div class="rowb"><button class="btn ghost" id="bLeave">LEAVE</button></div>
-</div>
 
-<div id="pause" class="screen"><h3>MENU</h3><div id="pauseNote" style="opacity:.8;letter-spacing:.1em"></div><div class="rowb"><button class="btn" id="bResume">RESUME</button><button class="btn ghost" id="bQuit">LEAVE MATCH</button></div></div>
-<div id="result" class="screen"><div class="who" id="rwho">VICTORY</div><h3 id="rname">#1</h3><div id="rstats"></div>
-  <div class="rowb"><button class="btn" id="bAgain">PLAY AGAIN</button><button class="btn ghost" id="bMenu">MAIN MENU</button></div></div>
-<div id="msg" class="screen"><div id="msgT"></div><div class="rowb"><button class="btn" id="bMsgOk">OK</button></div></div>
+  <div class="sep">✦</div>
+  <footer>HOME BASE</footer>
+</main>
 
-<!-- libraries -->
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/Pass.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/geometries/RoundedBoxGeometry.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+(() => {
+/* =========================================================
+   VISUALS — one canvas, three scenes, crossfaded
+   ========================================================= */
+const cv = document.getElementById('bg'), cx = cv.getContext('2d');
+let W, H, DPR;
+const rnd = (a,b) => a + Math.random()*(b-a);
+let current = 'home';
+const mix = { home:1, surge:0, delve:0, ds:0 };
 
-<!-- game code: loaded in this order; new files go before js/main.js -->
-<script src="js/engine/core.js"></script>
-<script src="js/engine/citytex.js"></script>
-<script src="js/engine/mall.js"></script>
-<script src="js/engine/club.js"></script>
-<script src="js/engine/world.js"></script>
-<script src="js/engine/fx.js"></script>
-<script src="js/fighters/roster.js"></script>
-<script src="js/fighters/rig.js"></script>
-<script src="js/fighters/moves.js"></script>
-<script src="js/fighters/fighter.js"></script>
-<script src="js/fighters/combat.js"></script>
-<script src="js/fighters/elements.js"></script>
-<script src="js/fighters/variants.js"></script>
-<script src="js/fighters/abilities.js"></script>
-<script src="js/fighters/movefx.js"></script>
-<script src="js/fighters/gear.js"></script>
-<script src="js/creator/custom.js"></script>
-<script src="js/game/shop.js"></script>
-<script src="js/game/ai.js"></script>
-<script src="js/fighters/mha.js"></script>
-<script src="js/fighters/mha2.js"></script>
-<script src="js/fighters/decree.js"></script>
-<script src="js/fighters/skitter.js"></script>
-<script src="js/fighters/vigilantes.js"></script>
-<script src="js/fighters/faithful.js"></script>
-<script src="js/fighters/zanshin.js"></script>
-<script src="js/fighters/fx2.js"></script>
-<script src="js/fighters/ultopen.js"></script>
-<script src="js/fighters/hyper.js"></script>
-<script src="js/fighters/dread.js"></script>
-<script src="js/fighters/projshape.js"></script>
-<script src="js/fighters/uniqatk.js"></script>
-<script src="js/fighters/torrent.js"></script>
-<script src="js/fighters/heir.js"></script>
-<script src="js/fighters/chimera.js"></script>
-<script src="js/fighters/looks.js"></script>
-<script src="js/fighters/humans.js"></script>
-<script src="js/fighters/costumes.js"></script>
-<script src="js/fighters/armor2.js"></script>
-<script src="js/fighters/marrowflesh.js"></script>
-<script src="js/fighters/dreadproj.js"></script>
-<script src="js/fighters/hunter.js"></script>
-<script src="js/fighters/hollow.js"></script>
-<script src="js/game/game.js"></script>
-<script src="js/game/rules.js"></script>
-<script src="js/game/net.js"></script>
-<script src="js/game/ui.js"></script>
-<script src="js/game/practice.js"></script>
-<script src="js/story/story.js"></script>
-<!-- add-on features (they hook in with onEv) -->
-<script src="js/features/music.js"></script>
-<script src="js/features/cinematic.js"></script>
-<script src="js/features/teamup.js"></script>
-<script src="js/features/destruct.js"></script>
-<script src="js/features/civilians.js"></script>
-<script src="js/features/missions.js"></script>
-<script src="js/features/progress.js"></script>
-<script src="js/features/input.js"></script>
-<script src="js/features/settings.js"></script>
-<script src="js/features/netx.js"></script>
-<script src="js/features/raid.js"></script>
-<script src="js/features/worldlife.js"></script>
-<script src="js/features/station.js"></script>
-<script src="js/features/npcs.js"></script>
-<script src="js/features/nightclub.js"></script>
-<script src="js/features/patrol.js"></script>
-<script src="js/features/social.js"></script>
-<script src="js/features/keybinds.js"></script>
-<script src="js/features/voice.js"></script>
-<script src="js/features/meta.js"></script>
-<script src="js/features/surge.js"></script>
-<script src="js/features/credits.js"></script>
-<script src="js/features/killcam.js"></script>
-<script src="js/features/achieve.js"></script>
-<script src="js/features/access.js"></script>
-<script src="js/features/tutorial.js"></script>
-<script src="js/features/antiteam.js"></script>
-<script src="js/features/stability.js"></script>
-<script src="js/features/customvoice.js"></script>
-<script src="js/features/clips.js"></script>
-<script src="js/features/secret.js"></script>
-<script src="js/features/combatrules.js"></script>
-<script src="js/features/forms.js"></script>
-<script src="js/features/beams.js"></script>
-<script src="js/features/power.js"></script>
-<script src="js/features/motion.js"></script>
-<script src="js/features/cinema.js"></script>
-<script src="js/features/sigs.js"></script>
-<script src="js/features/anim.js"></script>
-<script src="js/features/arenaping.js"></script>
-<script src="js/features/gore.js"></script>
-<script src="js/features/bloodfx.js"></script>
-<script src="js/features/goretex.js"></script>
-<script src="js/features/projfx.js"></script>
-<script src="js/features/anim2.js"></script>
-<script src="js/features/fixes.js"></script>
-<script src="js/features/aimcam.js"></script>
-<script src="js/features/selectanim.js"></script>
-<script src="js/features/selectsig.js"></script>
-<script src="js/features/overdrive.js"></script>
-<script src="js/features/perf.js"></script>
-<script src="js/features/emotes2.js"></script>
-<script src="js/features/skinacc.js"></script>
-<script src="js/fighters/balance.js"></script>
-<script src="js/main.js"></script>
-<script src="../shared/home.js"></script>
+/* ---------- HOME: original warm dusk with drifting lanterns ---------- */
+const lanterns = Array.from({length:42}, () => ({
+  x:Math.random(), y:Math.random(), r:rnd(2,7), s:rnd(.00015,.0006), p:Math.random()*6.28, hue:Math.random()<.6?22:160 }));
+function drawHome(t, a){
+  const g = cx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,'#241a2e'); g.addColorStop(.6,'#1b1622'); g.addColorStop(1,'#2a1a1c');
+  cx.globalAlpha = a; cx.fillStyle = g; cx.fillRect(0,0,W,H);
+  for (let k=0;k<3;k++){
+    cx.beginPath();
+    for (let x=0;x<=W;x+=12*DPR){
+      const y = H*(.62+k*.09) + Math.sin(x/(260*DPR)+t*.0004*(k+1)+k)*28*DPR;
+      x ? cx.lineTo(x,y) : cx.moveTo(x,y);
+    }
+    cx.lineTo(W,H); cx.lineTo(0,H); cx.closePath();
+    cx.fillStyle = ['rgba(255,158,109,.06)','rgba(159,216,196,.05)','rgba(255,120,140,.05)'][k]; cx.fill();
+  }
+  for (const l of lanterns){
+    l.y -= l.s; if (l.y < -.05){ l.y = 1.05; l.x = Math.random(); }
+    const x = (l.x + Math.sin(t*.0003+l.p)*.01)*W, y = l.y*H, r = l.r*DPR;
+    const rg = cx.createRadialGradient(x,y,0,x,y,r*5);
+    rg.addColorStop(0,`hsla(${l.hue},90%,75%,.55)`); rg.addColorStop(1,'transparent');
+    cx.fillStyle = rg; cx.beginPath(); cx.arc(x,y,r*5,0,6.28); cx.fill();
+  }
+}
+
+/* ---------- SURGE: hazy violet dusk over a city of towers, camera drifting ---------- */
+let towers = [];
+function buildCity(){
+  towers = [];
+  // three depth layers: far (hazy), mid, near (big, close to camera)
+  const layers = [{n:34,hMin:.25,hMax:.55,wMin:.035,wMax:.07,base:.70,fog:.62,speed:.006},
+                  {n:20,hMin:.35,hMax:.75,wMin:.06,wMax:.11,base:.80,fog:.35,speed:.014},
+                  {n:9, hMin:.55,hMax:1.0,wMin:.12,wMax:.2, base:1.02,fog:.08,speed:.03}];
+  layers.forEach((L,li) => {
+    for (let i=0;i<L.n;i++){
+      const w = rnd(L.wMin,L.wMax);
+      towers.push({layer:li, x:Math.random()*1.4-.2, w, h:rnd(L.hMin,L.hMax), base:L.base, fog:L.fog, speed:L.speed,
+        hue: Math.random()<.5 ? 'cool' : 'warm', seed:Math.random()*1000, top: Math.random()<.35});
+    }
+  });
+  towers.sort((a,b)=>a.layer-b.layer);
+}
+function winLit(seed, i){ const v = Math.sin(seed*12.9898 + i*78.233)*43758.5453; return v - Math.floor(v); }
+function drawSurge(t, a){
+  cx.globalAlpha = a;
+  // the game's title-screen sky: lavender haze to dusky mauve
+  const g = cx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,'#3b3550'); g.addColorStop(.35,'#8a7d9a'); g.addColorStop(.62,'#c9b3bf'); g.addColorStop(1,'#4a4258');
+  cx.fillStyle = g; cx.fillRect(0,0,W,H);
+  // low sun glow
+  const sg = cx.createRadialGradient(W*.5,H*.62,0,W*.5,H*.62,H*.7);
+  sg.addColorStop(0,'rgba(255,190,150,.45)'); sg.addColorStop(1,'transparent');
+  cx.fillStyle = sg; cx.fillRect(0,0,W,H);
+
+  for (const tw of towers){
+    const drift = (t*.00002*tw.speed*60) % 1.6;
+    let x = ((tw.x - drift + 1.8) % 1.6) - .2;
+    const bx = x*W, bw = tw.w*W, bh = tw.h*H, by = tw.base*H - bh;
+    // body
+    const shade = tw.hue==='cool' ? [40,44,70] : [70,58,72];
+    const f = tw.fog;
+    const mixc = (c, fc) => Math.round(c*(1-f) + fc*f);
+    const fogc = [190,172,190];
+    cx.fillStyle = `rgb(${mixc(shade[0],fogc[0])},${mixc(shade[1],fogc[1])},${mixc(shade[2],fogc[2])})`;
+    cx.fillRect(bx, by, bw, bh);
+    // side shading for 3D feel
+    cx.fillStyle = `rgba(0,0,0,${.25*(1-f)})`; cx.fillRect(bx+bw*.72, by, bw*.28, bh);
+    // windows
+    const cols = Math.max(3, Math.floor(bw/(9*DPR))), rows = Math.floor(bh/(11*DPR));
+    const cw = bw/cols, rh = bh/Math.max(rows,1);
+    for (let r=1;r<rows-1;r++) for (let c=1;c<cols-1;c++){
+      const k = r*cols+c, lit = winLit(tw.seed, k);
+      if (lit < .45) continue;
+      const blink = (lit > .97) ? (Math.sin(t*.002+k)>.6 ? 1 : .25) : 1;
+      cx.fillStyle = lit > .8 ? `rgba(255,214,140,${(1-f)*.85*blink})` : `rgba(120,170,255,${(1-f)*.55*blink})`;
+      cx.fillRect(bx+c*cw+cw*.2, by+r*rh+rh*.25, cw*.55, rh*.45);
+    }
+    // rooftop sign / antenna light
+    if (tw.top){
+      cx.fillStyle = `rgba(255,${tw.hue==='cool'?120:200},80,${(1-f)*(.6+.4*Math.sin(t*.004+tw.seed))})`;
+      cx.fillRect(bx+bw*.45, by-6*DPR, 4*DPR, 6*DPR);
+    }
+  }
+  // street-level haze + scanlines
+  const hz = cx.createLinearGradient(0,H*.6,0,H);
+  hz.addColorStop(0,'rgba(200,180,200,0)'); hz.addColorStop(1,'rgba(30,26,44,.75)');
+  cx.fillStyle = hz; cx.fillRect(0,H*.6,W,H*.4);
+  cx.globalAlpha = a*.06; cx.fillStyle = '#000';
+  for (let y=0;y<H;y+=4*DPR) cx.fillRect(0,y,W,1*DPR);
+  cx.globalAlpha = a;
+}
+
+/* ---------- DELVEBOUND: the game's sky / grass / dirt title screen, voxel world ---------- */
+let clouds = [], trees = [];
+function buildDelve(){
+  clouds = Array.from({length:7}, () => ({x:Math.random()*1.3-.15, y:rnd(.06,.38), w:rnd(.08,.18), s:rnd(.00002,.00005)}));
+  trees = Array.from({length:14}, () => ({x:Math.random(), h:rnd(3,6)|0, kind:Math.random()<.7?'oak':'pine'}));
+}
+function px(x,y,w,h,c){ cx.fillStyle=c; cx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h)); }
+function drawDelve(t, a){
+  cx.globalAlpha = a;
+  const g = cx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,'#2a4fa8'); g.addColorStop(.55,'#5fa0e0');
+  g.addColorStop(.55,'#3c7d2c'); g.addColorStop(.70,'#2c5a20');
+  g.addColorStop(.70,'#5a3a20'); g.addColorStop(1,'#3a2614');
+  cx.fillStyle = g; cx.fillRect(0,0,W,H);
+  const B = 16*DPR; // block size
+  // blocky sun
+  px(W*.8, H*.1, B*4, B*4, '#fff3a8'); px(W*.8+B, H*.1+B, B*2, B*2, '#ffffff');
+  // pixel clouds
+  for (const c of clouds){
+    c.x -= c.s*16; if (c.x < -.25){ c.x = 1.1; c.y = rnd(.06,.38); }
+    const cxp = c.x*W, cyp = c.y*H, cw = c.w*W;
+    cx.globalAlpha = a*.92;
+    px(cxp, cyp, cw, B*1.5, '#ffffff'); px(cxp+cw*.2, cyp-B, cw*.5, B, '#ffffff');
+    px(cxp, cyp+B*1.5, cw, B*.5, '#d6e6f7');
+  }
+  cx.globalAlpha = a;
+  // stepped hills on the horizon
+  const hy = H*.55;
+  for (let x=0;x<W;x+=B){
+    const hgt = Math.floor((Math.sin(x/(180*DPR))*.5+.5)*3 + (Math.sin(x/(70*DPR)+1)*.5+.5)*2);
+    for (let k=0;k<hgt;k++) px(x, hy-(k+1)*B, B, B, k===hgt-1 ? '#4f9a38' : '#3c7d2c');
+  }
+  // voxel trees standing on the grass line
+  for (const tr of trees){
+    const tx = Math.round(tr.x*W/B)*B, base = hy;
+    for (let k=0;k<tr.h;k++) px(tx, base-(k+1)*B, B, B, k%2?'#6b4a2b':'#7a5530');
+    const top = base - tr.h*B;
+    if (tr.kind==='oak'){
+      px(tx-B*2, top-B*2, B*5, B*2, '#2f7a2a'); px(tx-B, top-B*3, B*3, B, '#3e9435');
+    } else {
+      px(tx-B*2, top-B, B*5, B, '#1f5a2a'); px(tx-B, top-B*2, B*3, B, '#246a30'); px(tx, top-B*3, B, B, '#2b7a38');
+    }
+  }
+  // grass top edge with block texture
+  for (let x=0;x<W;x+=B){ px(x, hy, B, B*.35, (x/B)%2?'#4f9a38':'#46902f'); }
+  // dirt layer blocks with ore specks
+  const dy = H*.70;
+  for (let y=dy; y<H; y+=B) for (let x=0; x<W; x+=B){
+    const n = winLit(x*.37+y*.11, 7);
+    if (n > .92) px(x+B*.3, y+B*.3, B*.35, B*.35, n>.985 ? '#ffd84a' : n>.96 ? '#c0c0c8' : '#d08a50');
+    if (n < .08) px(x, y, B, B, 'rgba(0,0,0,.12)');
+  }
+  // block outline grid on dirt (faint)
+  cx.globalAlpha = a*.12; cx.fillStyle = '#000';
+  for (let y=dy; y<H; y+=B) cx.fillRect(0,y,W,1*DPR);
+  cx.globalAlpha = a;
+}
+
+/* ---------- DS PLAYER: an original dual-screen handheld glowing in the dark ---------- */
+const sparks = Array.from({length:40}, () => ({x:Math.random(), y:Math.random(), v:rnd(.0003,.0009), s:rnd(1,3)}));
+const SHAPES = ['plus','dot','ring','tri'];
+const floaters = Array.from({length:16}, () => ({x:Math.random(), y:Math.random(), v:rnd(.0002,.0006), r:Math.random()*6.28, vr:rnd(-.006,.006), k:SHAPES[Math.floor(Math.random()*4)], sz:rnd(12,26)}));
+function drawShape(f, a){
+  const x=f.x*W, y=f.y*H, s=f.sz*DPR;
+  cx.save(); cx.translate(x,y); cx.rotate(f.r); cx.globalAlpha=a*.35;
+  cx.strokeStyle='#ff2020'; cx.fillStyle='#ff2020'; cx.lineWidth=3*DPR;
+  if (f.k==='plus'){ cx.fillRect(-s/2,-s/6,s,s/3); cx.fillRect(-s/6,-s/2,s/3,s); }
+  else if (f.k==='dot'){ cx.beginPath(); cx.arc(0,0,s/3,0,6.28); cx.fill(); }
+  else if (f.k==='ring'){ cx.beginPath(); cx.arc(0,0,s/2.4,0,6.28); cx.stroke(); }
+  else { cx.beginPath(); cx.moveTo(0,-s/2); cx.lineTo(s/2,s/2.5); cx.lineTo(-s/2,s/2.5); cx.closePath(); cx.stroke(); }
+  cx.restore();
+}
+let dsStart = -1e9;   // time the boot sequence started
+function drawDs(t, a){
+  const k = t - dsStart;                      // ms since boot started
+  cx.globalAlpha = a;
+  // settled background: slate with a soft pink bloom
+  const g = cx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,'#0a0000'); g.addColorStop(1,'#000');
+  cx.fillStyle = g; cx.fillRect(0,0,W,H);
+  const bloom = Math.min(1, Math.max(0, (k-500)/900));
+  const pg = cx.createRadialGradient(W*.5,H*.22,0,W*.5,H*.22,Math.max(W,H)*.7);
+  pg.addColorStop(0,`rgba(220,0,0,${.38*bloom})`); pg.addColorStop(1,'transparent');
+  cx.fillStyle = pg; cx.fillRect(0,0,W,H);
+  // drifting button shapes and twinkles fade in after the boot
+  for (const f of floaters){ f.y -= f.v; f.r += f.vr; if (f.y < -.05){ f.y = 1.05; f.x = Math.random(); } drawShape(f, a*bloom); }
+  for (const s of sparks){
+    s.y -= s.v; if (s.y < 0){ s.y = 1; s.x = Math.random(); }
+    cx.globalAlpha = a*bloom*(.3+.7*Math.abs(Math.sin(t*.003+s.x*20)));
+    cx.fillStyle = s.x < .6 ? '#ff2a2a' : '#ffffff';
+    cx.fillRect(s.x*W, s.y*H, s.s*DPR, s.s*DPR);
+  }
+  cx.globalAlpha = a*bloom*.08; cx.fillStyle = '#ff0000';
+  for (let y=0; y<H; y+=4*DPR) cx.fillRect(0, y, W, 1*DPR);
+  cx.globalAlpha = a;
+  // boot: starts dark, then a band of light sweeps across
+  if (k < 700){ cx.globalAlpha = a*(1 - Math.max(0,(k-250)/450)); cx.fillStyle = '#000'; cx.fillRect(0,0,W,H); }
+  if (k > 80 && k < 820){
+    const p = (k-80)/740, x = -W*.3 + p*W*1.6;
+    const sw = cx.createLinearGradient(x-W*.18,0,x+W*.18,0);
+    sw.addColorStop(0,'rgba(255,255,255,0)'); sw.addColorStop(.5,`rgba(255,60,60,${.6*(1-p*.6)})`); sw.addColorStop(1,'rgba(255,255,255,0)');
+    cx.globalAlpha = a; cx.fillStyle = sw; cx.fillRect(0,0,W,H);
+  }
+  cx.globalAlpha = a;
+}
+
+function resize(){
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = cv.width = innerWidth * DPR; H = cv.height = innerHeight * DPR;
+  buildCity(); buildDelve();
+}
+addEventListener('resize', resize); resize();
+
+const scenes = { home:drawHome, surge:drawSurge, delve:drawDelve, ds:drawDs };
+function frame(t){
+  for (const k in mix){ const target = k===current?1:0; mix[k] += (target-mix[k])*.1; }
+  cx.globalAlpha = 1; cx.fillStyle = '#000'; cx.fillRect(0,0,W,H);
+  for (const k of ['home','surge','delve','ds']) if (mix[k] > .01) scenes[k](t, mix[k]);
+  cx.globalAlpha = 1;
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* =========================================================
+   MUSIC — synthesized live with Web Audio
+   SURGE uses the game's own menu theme; DELVEBOUND uses
+   its own daytime pluck + pad style.
+   ========================================================= */
+let ac = null, master, soundOn = false;
+const tracks = {};
+const mtof = m => 440*Math.pow(2,(m-69)/12);
+
+function initAudio(){
+  if (ac) return;
+  ac = new (window.AudioContext || window.webkitAudioContext)();
+  const comp = ac.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 4;
+  master = ac.createGain(); master.gain.value = .7; master.connect(comp); comp.connect(ac.destination);
+  for (const k of ['home','surge','delve','ds']){
+    const g = ac.createGain(); g.gain.value = 0; g.connect(master);
+    tracks[k] = { gain:g, step:0, next:ac.currentTime };
+  }
+}
+function tone(out, t, type, f0, f1, dur, vol, atk){
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(f0,t);
+  if (f1 && f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(20,f1), t+dur);
+  g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(vol, t+(atk||.005));
+  g.gain.exponentialRampToValueAtTime(.0001, t+dur);
+  o.connect(g); g.connect(out); o.start(t); o.stop(t+dur+.05);
+}
+let noiseBuf = null;
+function noise(out, t, dur, vol, type, freq, q){
+  if (!noiseBuf){ noiseBuf = ac.createBuffer(1, ac.sampleRate*2, ac.sampleRate); const d = noiseBuf.getChannelData(0); for (let i=0;i<d.length;i++) d[i]=Math.random()*2-1; }
+  const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  s.buffer = noiseBuf; f.type = type; f.frequency.value = freq; f.Q.value = q || 1;
+  g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+.003); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  s.connect(f); f.connect(g); g.connect(out); s.start(t, Math.random()*1.5); s.stop(t+dur+.05);
+}
+
+/* SURGE menu theme (from the game's music.js): 100 bpm, soft kit, square arpeggio, triangle lead */
+const SURGE = { bpm:100, roots:[50,45,47,43], minor:[0,0,1,0],
+  mel:[[69,0,66,69,74,0,73,0],[71,0,69,0,64,0,0,0],[66,0,71,74,76,0,74,0],[74,0,71,0,69,0,0,0]] };
+
+const songs = {
+  home: { bpm:72, play(out,t,s){
+    const chords = [[57,60,64],[53,57,60],[55,59,62],[52,55,59]];
+    const c = chords[Math.floor(s/16)%4];
+    if (s%16===0) c.forEach(n=>tone(out,t,'sine',mtof(n),0,3.6,.06,.8));
+    const mel = [76,0,72,0,74,0,0,71,72,0,69,0,0,0,67,0];
+    if (mel[s%16]) tone(out,t,'triangle',mtof(mel[s%16]),0,.9,.05);
+  }},
+  surge: { bpm:SURGE.bpm, play(out,t,s){
+    const spb = 60/SURGE.bpm/4, st = s%16, bar = Math.floor(s/16)%4;
+    const r = SURGE.roots[bar], ch = [0, SURGE.minor[bar]?3:4, 7];
+    if (st===0) ch.forEach(i=>{ const f=mtof(r+12+i); tone(out,t,'triangle',f,f*1.002,spb*16,.035); tone(out,t,'sine',f*2,0,spb*16,.012); });
+    if (st===0||st===8){ const f=mtof(r-12); tone(out,t,'triangle',f,0,spb*7,.18); }
+    if (st===0||st===8) tone(out,t,'sine',120,40,.2,.45);
+    if (st%4===2) noise(out,t,.04,.06,'highpass',8000);
+    if (st===4||st===12) noise(out,t,.1,.1,'bandpass',2000,.8);
+    if (st%2===1){ const n = r+24+ch[((st-1)/2)%3]+(st>8?12:0); tone(out,t,'square',mtof(n),0,spb*.9,.012); }
+    if (st%2===0){ const n = SURGE.mel[bar][st/2]; if (n) tone(out,t,'triangle',mtof(n),0,spb*3.4,.06,.01); }
+  }},
+  ds: { bpm:150, play(out,t,s){   // original bouncy chiptune (G major): hopping octave bass, staccato lead
+    const st = s%16, bar = Math.floor(s/16)%8;
+    const roots = [55,55,60,62, 55,52,60,62];          // G G C D  G Em C D
+    const r = roots[bar];
+    // hopping bass: low on the beat, octave up on the off-beat
+    if (st%4===0) tone(out,t,'triangle',mtof(r-12),0,.16,.16);
+    if (st%4===2) tone(out,t,'triangle',mtof(r),0,.1,.11);
+    // drums
+    if (st===0||st===8) tone(out,t,'sine',140,45,.12,.32);
+    if (st===4||st===12) noise(out,t,.07,.08,'bandpass',2800,.9);
+    if (st%2===1) noise(out,t,.02,.035,'highpass',8000);
+    // lead (8 bars)
+    const mel = [
+      [67,0,71,0,74,0,71,0,72,0,74,0,0,0,0,0],
+      [74,0,76,0,74,0,71,0,69,0,71,0,67,0,0,0],
+      [72,0,76,0,79,0,76,0,77,0,76,0,74,0,0,0],
+      [74,0,72,0,71,0,69,0,66,0,69,0,74,0,0,0],
+      [79,0,0,78,79,0,74,0,71,0,74,0,79,0,0,0],
+      [76,0,74,0,71,0,67,0,71,0,74,0,76,0,0,0],
+      [72,0,74,0,76,0,79,0,81,0,79,0,76,0,74,0],
+      [74,0,78,0,81,0,78,0,74,0,0,0,67,0,0,0]];
+    const n = mel[bar][st];
+    if (n){ tone(out,t,'square',mtof(n),0,.13,.04); tone(out,t+.012,'square',mtof(n+12),0,.06,.008); }
+    // sparkle arpeggio on the last bar of each half
+    if ((bar===3||bar===7) && st%2===1) tone(out,t,'square',mtof(r+24+[0,4,7,12][(st>>1)%4]),0,.05,.012);
+  }},
+  delve: { bpm:96, play(out,t,s){   // daytime: major pentatonic plucks over slow pads, birdsong
+    const roots = [261.6,293.7,220,196], scale = [0,2,4,7,9];
+    const bar = Math.floor(s/32)%4, root = roots[bar];
+    if (s%32===0){
+      [0,4,7,11].forEach(iv => { const f = root*Math.pow(2,iv/12)/2;
+        [-4,4].forEach(det => { const o=ac.createOscillator(), lp=ac.createBiquadFilter(), g=ac.createGain();
+          o.type='sawtooth'; o.frequency.value=f; o.detune.value=det; lp.type='lowpass'; lp.frequency.value=650;
+          g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(.02,t+1.6); g.gain.linearRampToValueAtTime(.0001,t+5.2);
+          o.connect(lp); lp.connect(g); g.connect(out); o.start(t); o.stop(t+5.3); }); });
+    }
+    const pat = [0,null,2,null,4,null,3,null,1,null,null,4,2,null,0,null];
+    const p = pat[s%16];
+    if (p!==null){ const deg = scale[(p + bar) % 5], oct = (s%32>=16) ? 2 : 1;
+      const f = root*Math.pow(2,deg/12)*oct; tone(out,t,'triangle',f,0,1.6,.07); tone(out,t,'sine',f*2,0,.8,.025); }
+    if (s%64===40){ const f = 2200+Math.random()*1600; for (let i=0;i<3;i++) tone(out,t+i*.11,'sine',f*(1+Math.random()*.2),f*(.7+Math.random()*.6),.1,.03); }
+  }}
+};
+
+setInterval(() => {
+  if (!ac || !soundOn) return;
+  for (const k in tracks){
+    const tr = tracks[k];
+    if (k !== current && tr.gain.gain.value < .001){ tr.next = ac.currentTime; continue; }
+    const sp = 60/songs[k].bpm/4;
+    while (tr.next < ac.currentTime + .12){
+      songs[k].play(tr.gain, Math.max(tr.next, ac.currentTime), tr.step);
+      tr.step++; tr.next += sp;
+    }
+  }
+}, 25);
+
+function fadeTracks(){
+  if (!ac) return;
+  const now = ac.currentTime;
+  for (const k in tracks){
+    const g = tracks[k].gain.gain;
+    if (k===current && g.value < .01){ tracks[k].step = 0; tracks[k].next = now; }
+    g.cancelScheduledValues(now); g.setValueAtTime(g.value, now);
+    if (k === 'ds' && k === current && soundOn){
+      g.setValueAtTime(0, now); tracks[k].next = now + 1.9; tracks[k].step = 0;
+      g.setValueAtTime(0, now + 1.85); g.linearRampToValueAtTime(1, now + 2.1);
+    } else g.linearRampToValueAtTime(soundOn && k===current ? 1 : 0, now + .5);
+  }
+}
+
+/* =========================================================
+   INTERACTION
+   ========================================================= */
+const body = document.body, nowEl = document.getElementById('now');
+const cards = [...document.querySelectorAll('.card[data-theme]')];
+/* DS boot sequence */
+const dsLogo = document.getElementById('dsLogo');
+(function buildLogo(){
+  const word = 'DS PLAYER', mid = (word.length-1)/2, row = dsLogo.querySelector('.ds-row');
+  [...word].forEach((ch,i) => {
+    const el = document.createElement('span');
+    if (ch === ' '){ el.className = 'gap'; row.appendChild(el); return; }
+    const side = i < mid ? 'L' : i > mid ? 'R' : 'C';
+    el.className = 'fl ' + side; el.textContent = ch;
+    el.style.setProperty('--d', (450 + Math.abs(i-mid)*95) + 'ms');   // middle first, then outward
+    row.appendChild(el);
+  });
+})();
+let dsTimers = [];
+function bootSounds(){
+  if (!ac || !soundOn) return;
+  const t0 = ac.currentTime, out = master;
+  // soft paper flicks as letters open, middle first
+  [0,1,2,3,4].forEach(i => noise(out, t0+.45+i*.095, .05, .05, 'bandpass', 2600+i*300, 1.2));
+  // bright startup chime
+  tone(out, t0+1.22, 'sine', mtof(84), 0, 1.0, .12, .005);
+  tone(out, t0+1.22, 'triangle', mtof(96), 0, .5, .03, .005);
+  tone(out, t0+1.40, 'sine', mtof(91), 0, 1.4, .12, .005);
+  tone(out, t0+1.40, 'triangle', mtof(103), 0, .7, .03, .005);
+}
+function sparkleBurst(){
+  const r = dsLogo.querySelector('.ds-row').getBoundingClientRect(), base = dsLogo.getBoundingClientRect();
+  for (let i=0;i<10;i++){
+    const s = document.createElement('span'); s.className = 'ds-spark'; s.textContent = i%2 ? '✦' : '✧';
+    const ang = Math.random()*Math.PI*2, dist = 40 + Math.random()*70;
+    s.style.left = (r.left - base.left + Math.random()*r.width) + 'px';
+    s.style.top  = (r.top - base.top + Math.random()*r.height) + 'px';
+    s.style.setProperty('--dx', Math.cos(ang)*dist + 'px'); s.style.setProperty('--dy', Math.sin(ang)*dist + 'px');
+    s.style.animationDelay = (Math.random()*.15) + 's';
+    dsLogo.appendChild(s); setTimeout(() => s.remove(), 1200);
+  }
+}
+function startDsBoot(){
+  dsTimers.forEach(clearTimeout); dsTimers = [];
+  dsLogo.classList.remove('play'); void dsLogo.offsetWidth; dsLogo.classList.add('play');
+  dsStart = performance.now();
+  bootSounds();
+  dsTimers.push(setTimeout(sparkleBurst, 1250));
+}
+function stopDsBoot(){ dsTimers.forEach(clearTimeout); dsTimers = []; dsLogo.classList.remove('play'); }
+
+function setTheme(name, label){
+  if (name === current) return;
+  current = name;
+  body.className = 'theme-' + name;
+  if (name === 'ds') startDsBoot(); else stopDsBoot();
+  cards.forEach(c => c.classList.toggle('active', c.dataset.theme === name));
+  nowEl.textContent = label || '';
+  fadeTracks();
+}
+cards.forEach(c => {
+  c.addEventListener('mouseenter', () => setTheme(c.dataset.theme, c.dataset.label));
+  c.addEventListener('focus',      () => setTheme(c.dataset.theme, c.dataset.label));
+  c.addEventListener('mouseleave', () => setTheme('home'));
+  c.addEventListener('blur',       () => setTheme('home'));
+  c.addEventListener('touchstart', e => {   // phones: first tap previews, second tap enters
+    if (current !== c.dataset.theme){ e.preventDefault(); unlock(); setTheme(c.dataset.theme, c.dataset.label); }
+  }, {passive:false});
+});
+
+const btn = document.getElementById('sound');
+function setSound(on){
+  soundOn = on;
+  btn.classList.toggle('on', on); btn.setAttribute('aria-pressed', on);
+  btn.textContent = on ? '♪ SOUND ON' : '♪ SOUND OFF';
+  try { localStorage.setItem('hb-sound', on ? '1' : '0'); } catch(e){}
+  fadeTracks();
+}
+function unlock(){ initAudio(); if (ac.state === 'suspended') ac.resume(); if (!soundOn) setSound(true); }
+btn.addEventListener('click', e => { e.stopPropagation(); initAudio(); ac.resume(); setSound(!soundOn); });
+
+// Browsers only allow audio after a click/tap/key: turn sound on at the first one (unless muted last visit).
+let wanted = true;
+try { wanted = localStorage.getItem('hb-sound') !== '0'; } catch(e){}
+const firstGesture = e => {
+  if (e.target === btn) return;
+  if (wanted && !soundOn) unlock();
+  ['pointerdown','keydown'].forEach(ev => removeEventListener(ev, firstGesture));
+};
+['pointerdown','keydown'].forEach(ev => addEventListener(ev, firstGesture));
+})();
+</script>
+<script>
+/* ===================== REPORT CARD → HOME BASE CORRUPTION ===================== */
+(() => {
+const gb = document.getElementById('gb');
+// Coming back from a game with /#home skips the report card.
+if (location.hash === '#home') { gb.remove(); return; }
+
+const courses = [
+  ['1','English 9','Ms. Alder','B12',['A-',92],['B+',88],['A-',91],0],
+  ['2','Algebra I','Mr. Quill','C04',['B',85],['B+',87],['B+',86],1],
+  ['3','Biology','Dr. Fenwick','S21',['A',95],['A-',92],['A',94],0],
+  ['4','World History','Ms. Okafor','B07',['B+',89],['A-',90],['A-',90],0],
+  ['5','Spanish I','Sra. Liddell','L02',['A',97],['A',96],['A',96],2],
+  ['6','Physical Education','Coach Varga','GYM',['A',100],['A',98],['A',99],0],
+  ['7','Art Studio','Mr. Pell','A03',['B',83],['C+',78],['B-',81],1],
+];
+const chip = ([l,p]) => `<button class="g ${l[0]}" type="button">${l} <small>${p}</small></button>`;
+document.getElementById('gb-rows').innerHTML = courses.map(c => `
+  <tr><td class="per">${c[0]}</td><td class="course"><b>${c[1]}</b><span>${c[2]}</span></td><td class="hide-sm">${c[3]}</td>
+  <td class="c">${chip(c[4])}</td><td class="c">${chip(c[5])}</td><td class="c">${chip(c[6])}</td>
+  <td class="c hide-sm">${c[7] || '<span class="dash">—</span>'}</td></tr>`).join('');
+document.getElementById('gb-upd').textContent = new Date().toLocaleDateString(undefined,{month:'short',day:'numeric'});
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const GLYPHS = '█▓▒░#@%&$?!/\\<>[]{}=+*^~01';
+const WORDS = ['HOME', 'BASE', 'HOME·BASE', 'WELCOME BACK', '▓▓▓', 'ERR', '0x48 0x42'];
+const pick = a => a[Math.floor(Math.random()*a.length)];
+
+/* glitch sounds (the click allows audio) */
+let sfx = null;
+function blip(t0, f, dur, type, vol){
+  const o = sfx.createOscillator(), g = sfx.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t0); o.frequency.exponentialRampToValueAtTime(Math.max(30, f*.3), t0+dur);
+  g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(.0001, t0+dur);
+  o.connect(g); g.connect(sfx.destination); o.start(t0); o.stop(t0+dur+.02);
+}
+function crackle(t0, dur, vol){
+  const b = sfx.createBuffer(1, sfx.sampleRate*dur, sfx.sampleRate), d = b.getChannelData(0);
+  for (let i=0;i<d.length;i++) d[i] = (Math.random()<.08 ? (Math.random()*2-1) : 0) * (1 - i/d.length);
+  const s = sfx.createBufferSource(), g = sfx.createGain(); s.buffer = b; g.gain.value = vol;
+  s.connect(g); g.connect(sfx.destination); s.start(t0);
+}
+function glitchSound(){
+  try {
+    sfx = sfx || new (window.AudioContext || window.webkitAudioContext)();
+    const t = sfx.currentTime;
+    crackle(t, 1.6, .5);
+    for (let i=0;i<22;i++) blip(t + i*.07 + Math.random()*.03, 80 + Math.random()*1400, .06, Math.random()<.5?'square':'sawtooth', .05);
+    blip(t + 1.5, 900, .5, 'sawtooth', .08);   // tear
+    blip(t + 1.55, 55, .9, 'sine', .25);       // drop
+  } catch(e){}
+}
+
+/* text nodes inside the report card */
+function textNodes(root){
+  const out = [], w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  while (w.nextNode()) if (w.currentNode.nodeValue.trim()) out.push(w.currentNode);
+  return out;
+}
+function corruptText(nodes, amount){
+  for (const n of nodes){
+    if (Math.random() < amount*.08 && n.nodeValue.length > 2){ n.nodeValue = pick(WORDS); continue; }
+    n.nodeValue = [...n.nodeValue].map(ch => ch !== ' ' && Math.random() < amount ? pick(GLYPHS) : ch).join('');
+  }
+}
+
+/* full-screen static */
+function noiseLayer(){
+  const c = document.createElement('canvas'); c.className = 'gb-noise';
+  c.width = Math.ceil(innerWidth/6); c.height = Math.ceil(innerHeight/6);
+  c.style.imageRendering = 'pixelated';
+  document.body.appendChild(c);
+  const x = c.getContext('2d');
+  let run = true, level = 0;
+  (function draw(){
+    if (!run) return;
+    x.clearRect(0,0,c.width,c.height);
+    const n = Math.floor(c.width*c.height*.03*level);
+    for (let i=0;i<n;i++){
+      x.fillStyle = pick(['#ff9e6d','#9fd8c4','#241a2e','#f3e9dc','#ff3c50','#3cdcff']);
+      x.fillRect(Math.random()*c.width|0, Math.random()*c.height|0, 1+Math.random()*6|0, 1);
+    }
+    for (let i=0;i<level*4;i++){             // horizontal tear bars
+      x.fillStyle = pick(['rgba(36,26,46,.9)','rgba(255,158,109,.7)','rgba(159,216,196,.6)']);
+      x.fillRect(0, Math.random()*c.height|0, c.width, 1+Math.random()*2|0);
+    }
+    requestAnimationFrame(draw);
+  })();
+  return { set:v => level = v, stop:() => { run = false; c.remove(); } };
+}
+
+let started = false;
+gb.addEventListener('click', async e => {
+  const btn = e.target.closest('button.g');
+  if (!btn || started) return;
+  started = true;
+  btn.classList.add('hit');
+  glitchSound();
+  const noise = noiseLayer();
+  const nodes = textNodes(gb);
+  const cells = [...gb.querySelectorAll('td, .gb-stat, button.g, th')];
+
+  // 1 — the screen starts to jitter
+  gb.classList.add('c1'); noise.set(.15);
+  await sleep(220);
+
+  // 2 — text scrambles, cells rot into home base colors
+  gb.classList.add('c2');
+  for (let i=1;i<=9;i++){
+    corruptText(nodes, .04 + i*.045);
+    for (let k=0;k<5;k++) pick(cells).classList.add(Math.random()<.7 ? 'rot' : 'rot2');
+    noise.set(.15 + i*.07);
+    gb.scrollTop += (Math.random()-.5)*6;
+    await sleep(85);
+  }
+
+  // 3 — the page splits into slices that slide apart and fall away
+  const N = 14, strips = [];
+  for (let i=0;i<N;i++){
+    const s = gb.cloneNode(true);
+    s.removeAttribute('id'); s.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+    s.classList.add('gb-strip'); s.classList.remove('c1');
+    const top = i*100/N, bot = 100 - (i+1)*100/N;
+    s.style.clipPath = `inset(${top}% 0 ${bot}% 0)`;
+    s.style.zIndex = 51 + i;
+    document.body.appendChild(s); s.scrollTop = gb.scrollTop;
+    strips.push(s);
+  }
+  gb.style.visibility = 'hidden';
+  noise.set(1);
+  for (let f=0; f<6; f++){
+    strips.forEach(s => s.style.transform = `translateX(${(Math.random()-.5)*60}px)`);
+    await sleep(55);
+  }
+
+  const flash = document.createElement('div'); flash.className = 'gb-flash';
+  flash.innerHTML = 'HOME<span>·</span>BASE'; document.body.appendChild(flash);
+  flash.animate([{opacity:0},{opacity:1,offset:.15},{opacity:.2,offset:.3},{opacity:1,offset:.45},{opacity:0}], {duration:700});
+
+  const order = strips.map((s,i)=>i).sort(() => Math.random()-.5);
+  order.forEach((i, k) => {
+    const s = strips[i], dir = Math.random()<.5 ? -1 : 1;
+    s.animate([
+      {transform:s.style.transform, opacity:1, filter:'none'},
+      {transform:`translate(${dir*(80+Math.random()*240)}px, ${40+Math.random()*120}px)`, opacity:0, filter:'hue-rotate(90deg) blur(2px)'}
+    ], {duration:420, delay:k*35, easing:'cubic-bezier(.5,0,.9,.6)', fill:'forwards'});
+  });
+  await sleep(N*35 + 440);
+  noise.set(.25); await sleep(120);
+
+  // 4 — clean up: only the home base remains
+  strips.forEach(s => s.remove()); gb.remove(); flash.remove(); noise.stop();
+  document.querySelector('.card[href]')?.focus({preventScroll:true});
+  document.querySelector('.card[href]')?.blur();
+});
+})();
+</script>
 </body>
 </html>
